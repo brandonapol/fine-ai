@@ -1,0 +1,49 @@
+{
+  "name": "fine-ai",
+  "version": "0.1.0",
+  "private": true,
+  "description": "An async decision inbox for autonomous coding agents",
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "npm run build:client && tsx watch src/server.ts",
+    "build": "npm run build:server && npm run build:client && npm run build:assets",
+    "build:server": "tsc -p tsconfig.build.json",
+    "build:client": "esbuild src/client/app.ts --bundle --minify --target=es2020 --outfile=dist/public/app.js",
+    "build:assets": "mkdir -p dist/public && cp -r src/public/. dist/public/ && cp node_modules/htmx.org/dist/htmx.min.js dist/public/htmx.min.js",
+    "start": "node dist/server.js",
+    "seed": "tsx src/scripts/seed.ts",
+    "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.client.json",
+    "lint": "biome check .",
+    "format": "biome check --write .",
+    "test": "vitest run",
+    "db:generate": "drizzle-kit generate"
+  },
+  "dependencies": {
+    "@hono/node-server": "^2.1.11",
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "@node-rs/argon2": "^2.2.2",
+    "better-sqlite3": "^13.2.0",
+    "drizzle-orm": "^0.45.4",
+    "hono": "^4.13.23",
+    "htmx.org": "^2.0.11",
+    "markdown-it": "^15.0.3",
+    "nodemailer": "^10.6.4",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "^2.6.10",
+    "@types/better-sqlite3": "^9.6.0",
+    "@types/markdown-it": "^14.2.0",
+    "@types/node": "^22.20.7",
+    "@types/nodemailer": "^8.0.2",
+    "drizzle-kit": "^0.31.11",
+    "esbuild": "^0.28.2",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
+  }
+}
