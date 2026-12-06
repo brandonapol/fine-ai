@@ -3,7 +3,6 @@
   "version": "0.1.0",
   "private": true,
   "description": "An async decision inbox for autonomous coding agents",
-  "license": "MIT",
   "type": "module",
   "engines": {
     "node": ">=22"
