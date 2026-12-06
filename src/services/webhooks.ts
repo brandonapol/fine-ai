@@ -52,7 +52,9 @@ const send = async (
 const attempt = async (deps: WebhookDeps, delivery: DeliveryRow): Promise<void> => {
   const project = findProject(deps.db, delivery.projectId);
   const outcome =
-    project === null ? err("Project no longer exists") : await send(deps, delivery, project.webhookSecret);
+    project === null
+      ? err("Project no longer exists")
+      : await send(deps, delivery, project.webhookSecret);
   const now = deps.now();
   const attempts = delivery.attempts + 1;
   const updatedAt = now.toISOString();

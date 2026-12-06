@@ -17,7 +17,8 @@ export const setDigestEnabled = (db: Db, enabled: boolean): void => {
 
 export type DigestSender = (message: DigestMessage) => Promise<Result<string, string>>;
 
-const describe = (cause: unknown): string => (cause instanceof Error ? cause.message : String(cause));
+const describe = (cause: unknown): string =>
+  cause instanceof Error ? cause.message : String(cause);
 
 export const ntfySender =
   (url: string, token: string | null, fetchFn: typeof fetch): DigestSender =>
@@ -110,7 +111,9 @@ export const startDigestScheduler = (
   intervalMs = 60000,
 ): { readonly stop: () => void } => {
   const timer = setInterval(() => {
-    runDigest(deps).catch((cause) => log.error("Digest scheduler error", { error: describe(cause) }));
+    runDigest(deps).catch((cause) =>
+      log.error("Digest scheduler error", { error: describe(cause) }),
+    );
   }, intervalMs);
   timer.unref();
   return { stop: () => clearInterval(timer) };

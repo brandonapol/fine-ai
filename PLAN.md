@@ -71,14 +71,14 @@ deploy/                  DigitalOcean docs, compose, Caddy, Litestream
 
 ## Data model
 
-| Table | Columns |
-| --- | --- |
-| `projects` | id, name, slug (unique), webhook_url, webhook_secret, created_at, updated_at |
-| `api_keys` | id, project_id, label, key_hash (unique), key_prefix, created_at, last_used_at, revoked_at |
-| `decisions` | id, project_id, agent_name, title, context, options (json), recommendation, provisional_choice, urgency, tags (json), links (json), status, resolution_choice, resolution_note, resolved_at, supersedes, created_at, updated_at |
-| `webhook_deliveries` | id, decision_id, project_id, url, payload, status, attempts, next_attempt_at, last_error, created_at, updated_at |
-| `sessions` | id (token hash), csrf_token, created_at, expires_at |
-| `settings` | key, value |
+| Table                | Columns                                                                                                                                                                                                                         |
+| -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `projects`           | id, name, slug (unique), webhook_url, webhook_secret, created_at, updated_at                                                                                                                                                    |
+| `api_keys`           | id, project_id, label, key_hash (unique), key_prefix, created_at, last_used_at, revoked_at                                                                                                                                      |
+| `decisions`          | id, project_id, agent_name, title, context, options (json), recommendation, provisional_choice, urgency, tags (json), links (json), status, resolution_choice, resolution_note, resolved_at, supersedes, created_at, updated_at |
+| `webhook_deliveries` | id, decision_id, project_id, url, payload, status, attempts, next_attempt_at, last_error, created_at, updated_at                                                                                                                |
+| `sessions`           | id (token hash), csrf_token, created_at, expires_at                                                                                                                                                                             |
+| `settings`           | key, value                                                                                                                                                                                                                      |
 
 Timestamps are UTC ISO-8601 strings, so they sort lexicographically.
 

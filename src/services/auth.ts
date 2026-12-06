@@ -1,12 +1,7 @@
 import { createHash, timingSafeEqual } from "node:crypto";
 import { hash, verify } from "@node-rs/argon2";
 import type { Db } from "../db/client.js";
-import {
-  deleteExpiredSessions,
-  deleteSession,
-  findSession,
-  insertSession,
-} from "../db/repo.js";
+import { deleteExpiredSessions, deleteSession, findSession, insertSession } from "../db/repo.js";
 import { newSecret } from "../ids.js";
 
 export type Session = { readonly token: string; readonly csrfToken: string };

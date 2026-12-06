@@ -17,22 +17,72 @@ export const optionSchema = z.object({
     .trim()
     .min(1)
     .max(64)
-    .regex(/^[A-Za-z0-9_.-]+$/, "Option keys may only contain letters, digits, _ . and -"),
-  label: z.string().trim().min(1).max(200),
-  tradeoffs: z.string().max(4000).default(""),
+    .regex(/^[A-Za-z0-9_.-]+$/, "Option keys may only contain letters, digits, _ . and -")
+    .describe('Short stable identifier for this option, for example "sqlite"'),
+  label: z.string().trim().min(1).max(200).describe("Human readable name of the option"),
+  tradeoffs: z
+    .string()
+    .max(4000)
+    .default("")
+    .describe("What this option costs and what it buys, in a sentence or two of markdown"),
 });
 
 export const newDecisionSchema = z.object({
-  agentName: z.string().trim().min(1).max(120).optional(),
-  title: z.string().trim().min(1).max(300),
-  context: z.string().max(50000).default(""),
-  options: z.array(optionSchema).min(1).max(12),
-  recommendation: z.string().trim().min(1).max(64).optional(),
-  provisionalChoice: z.string().trim().min(1).max(64),
-  urgency: z.enum(urgencies).default("someday"),
-  tags: z.array(z.string().trim().toLowerCase().min(1).max(40)).max(20).default([]),
-  links: z.array(httpUrlSchema).max(20).default([]),
-  supersedes: z.string().trim().min(1).max(64).optional(),
+  agentName: z
+    .string()
+    .trim()
+    .min(1)
+    .max(120)
+    .optional()
+    .describe("Name of the agent filing this. Defaults to the label of the API key"),
+  title: z
+    .string()
+    .trim()
+    .min(1)
+    .max(300)
+    .describe("The question being decided, phrased so it can be answered at a glance"),
+  context: z
+    .string()
+    .max(50000)
+    .default("")
+    .describe("Markdown background a human needs to judge the options without opening the code"),
+  options: z.array(optionSchema).min(1).max(12).describe("The options that were considered"),
+  recommendation: z
+    .string()
+    .trim()
+    .min(1)
+    .max(64)
+    .optional()
+    .describe("Key of the option you recommend. Defaults to provisionalChoice"),
+  provisionalChoice: z
+    .string()
+    .trim()
+    .min(1)
+    .max(64)
+    .describe("Key of the option you are proceeding with right now"),
+  urgency: z
+    .enum(urgencies)
+    .default("someday")
+    .describe(
+      "someday: cheap to change later. soon: gets more expensive to change as work continues. blocking: work cannot sensibly continue past this point",
+    ),
+  tags: z
+    .array(z.string().trim().toLowerCase().min(1).max(40))
+    .max(20)
+    .default([])
+    .describe('Free-form labels such as "database" or "api-design"'),
+  links: z
+    .array(httpUrlSchema)
+    .max(20)
+    .default([])
+    .describe("URLs to the relevant PRs, commits, or files"),
+  supersedes: z
+    .string()
+    .trim()
+    .min(1)
+    .max(64)
+    .optional()
+    .describe("Id of an open decision that this one replaces"),
 });
 
 export const resolveActionSchema = z.discriminatedUnion("kind", [
@@ -112,7 +162,11 @@ export const createDecision = (
     return err({ kind: "duplicate_option_key", key: duplicate });
   }
   if (!keys.includes(input.provisionalChoice)) {
-    return err({ kind: "unknown_option", field: "provisionalChoice", key: input.provisionalChoice });
+    return err({
+      kind: "unknown_option",
+      field: "provisionalChoice",
+      key: input.provisionalChoice,
+    });
   }
   const recommendation = input.recommendation ?? input.provisionalChoice;
   if (!keys.includes(recommendation)) {
@@ -168,7 +222,10 @@ export const resolveDecision = (
   });
 };
 
-export const supersedeDecision = (decision: Decision, now: Date): Result<Decision, DecisionError> =>
+export const supersedeDecision = (
+  decision: Decision,
+  now: Date,
+): Result<Decision, DecisionError> =>
   decision.status === "open"
     ? ok({ ...decision, status: "superseded", updatedAt: now.toISOString() })
     : err({ kind: "not_open", status: decision.status });
